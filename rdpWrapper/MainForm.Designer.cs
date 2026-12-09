@@ -503,7 +503,7 @@ namespace rdpWrapper {
       // 
       this.installMenuItem.Name = "installMenuItem";
       this.installMenuItem.Size = new System.Drawing.Size(251, 22);
-      this.installMenuItem.Text = "Insrall";
+      this.installMenuItem.Text = "Install";
       this.installMenuItem.Click += new System.EventHandler(this.btnInstall_Click);
       // 
       // uninstallMenuItem
