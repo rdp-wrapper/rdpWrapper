@@ -1,75 +1,128 @@
 name: Bug Report
-description: Something isn't working correctly
+description: Something in RDP Wrapper does not work correctly
+title: "[Bug]: "
 labels: ["bug"]
 body:
-  - type: markdown
+  - type: checkboxes
+    id: preflight
     attributes:
-      value: |
-        > [!IMPORTANT]
-        > Before you start, check if there are already open or resolved similar issues.
-  
+      label: Before you start
+      options:
+        - label: I searched existing open and closed issues and did not find a similar one
+          required: true
+        - label: I use the latest release of RDP Wrapper
+          required: true
+        - label: termsrv.dll is original and was not modified by other patchers
+          required: true
+
   - type: input
     id: version
     attributes:
-      label: Version
-      description: Which App version do you use?
-      placeholder: e.g. 1.0.0
+      label: RDP Wrapper version
+      description: Shown in the main window title or in the first line of the log.
+      placeholder: e.g. 1.4.2
+    validations:
+      required: true
+  - type: dropdown
+    id: flavor
+    attributes:
+      label: Application flavor
+      options:
+        - full x64
+        - full x86
+        - lite x64
+        - lite x86
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Windows edition
+      options:
+        - Home
+        - Pro
+        - Enterprise / Education
+        - Enterprise LTSC / IoT
+        - Server
+        - Other
     validations:
       required: true
   - type: input
     id: os
     attributes:
-      label: OS
-      description: Which operating system do you use?
-      placeholder: e.g. Windows 11 21H2 build 22000
+      label: Windows version and build
+      description: Run `winver` to find it.
+      placeholder: e.g. Windows 11 24H2 build 26100.2605
     validations:
       required: true
+
   - type: textarea
-    id: troubleshoot
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Copy the values from the Diagnostics section of the main window.
+      value: |
+        Service:
+        Listener:
+        Wrapper:
+        Wrapper version:
+        termsrv.dll version:
+    validations:
+      required: true
+  - type: checkboxes
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - label: TermWrap is selected as the preferred wrapper
+        - label: Microsoft Visual C++ 2015-2022 Redistributable is installed
+        - label: I tried to generate the config with the Generate button
+
+  - type: textarea
+    id: problem
     attributes:
       label: What is wrong?
-      description: Provide detailed description of what is wrong or does not work as expected.
-      placeholder: Provide detailed description of what is wrong or does not work as expected.
-    validations:
-      required: true
-  - type: textarea
-    id: description
-    attributes:
-      label: What did you try already?
-      description: Provide detailed description of how did you troubleshoot the issue and what have you tried already.
-      placeholder: Provide detailed description of how did you troubleshoot the issue and what have you tried already.
+      description: Describe what does not work or works not as expected.
+      placeholder: e.g. A second user cannot log in while the first one is connected, the first session gets disconnected.
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: How to reproduce the bug?
-      description: Describe how to reproduce the behavior. Be as specific as possible and provide as many details as possible.
+      label: Steps to reproduce
       placeholder: |
-        1. Go to '...'
-        2. Click on '....'
-        3. Scroll down to '....'
-        4. See error
+        1. Click Install in RDP Wrapper
+        2. Connect from another PC as user A
+        3. Connect as user B
+        4. User A gets disconnected
     validations:
       required: true
   - type: textarea
-    id: expected-behaviour
+    id: expected
     attributes:
-      label: What is the behavior that you expected?
-      description: Describe what did you expect would happen.
-      placeholder: Describe what did you expect would happen.
+      label: Expected behavior
+      placeholder: e.g. Both sessions stay active.
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Logs
-      placeholder: Please drag and drop log files here.
-      description: Please drag and drop log files here.
-    validations:
-      required: true
+      label: Log
+      description: Copy the text from the log panel of the main window, or the output of the console mode (e.g. `rdpWrapper.exe -install`).
+      render: shell
+  - type: textarea
+    id: ini
+    attributes:
+      label: rdpwrap.ini section
+      description: If the problem is related to a specific termsrv.dll version, paste its section from rdpwrap.ini.
+      render: ini
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try already?
+      placeholder: e.g. Reinstalled the wrapper, rebooted, regenerated the config.
   - type: textarea
     id: additional
     attributes:
       label: Additional information
-      description: If applicable, add screenshots or other relevant information to help explain your problem.
+      description: Screenshots or anything else that helps to understand the problem.

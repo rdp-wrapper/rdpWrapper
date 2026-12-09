@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/rdp-wrapper/rdpWrapper#readme
+    about: Read the README for features, requirements and usage.
+  - name: Latest release
+    url: https://github.com/rdp-wrapper/rdpWrapper/releases/latest
+    about: Make sure the problem still happens in the latest version.

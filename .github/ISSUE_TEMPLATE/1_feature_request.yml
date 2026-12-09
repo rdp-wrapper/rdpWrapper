@@ -1,55 +1,47 @@
 name: Feature Request
-description: Suggest an idea for this project
+description: Suggest an idea for RDP Wrapper
+title: "[Feature]: "
 labels: ["feature"]
 body:
-  - type: markdown
+  - type: checkboxes
+    id: preflight
     attributes:
-      value: |
-        > [!IMPORTANT]
-        > Before you start, check if there are already open or resolved similar issues.
-  
-  - type: input
-    id: version
-    attributes:
-      label: Version
-      description: Which App version do you use?
-      placeholder: e.g. 1.0.0
-    validations:
-      required: true
-  - type: input
-    id: os
-    attributes:
-      label: OS
-      description: Which operating system do you use?
-      placeholder: e.g. Windows 11 21H2 build 22000
-    validations:
-      required: true
+      label: Before you start
+      options:
+        - label: I searched existing open and closed issues and did not find a similar request
+          required: true
+
   - type: textarea
     id: problem
     attributes:
-      label: Is your feature request related to a problem?
-      description: A clear and concise description of what the problem is.
-      placeholder: A clear and concise description of what the problem is.
+      label: What problem does it solve?
+      placeholder: e.g. I have to reopen the app after every Windows update to check whether RDP still works.
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: How would you like the problem to be solved?
-      description: A clear and concise description of what you would like to happen.
-      placeholder: A clear and concise description of what you would like to happen.
+      label: Proposed solution
+      placeholder: e.g. Show a tray notification when Listener stops listening.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: What alternatives have you considered?
-      description: A clear and concise description of any alternative solutions or features you have considered.
-      placeholder: A clear and concise description of any alternative solutions or features you have considered.
-    validations:
-      required: true
+      label: Alternatives considered
+      placeholder: e.g. A scheduled task that runs the console mode.
+  - type: input
+    id: version
+    attributes:
+      label: RDP Wrapper version
+      placeholder: e.g. 1.4.2
+  - type: input
+    id: os
+    attributes:
+      label: Windows version and build
+      placeholder: e.g. Windows 11 24H2 build 26100.2605
   - type: textarea
     id: additional
     attributes:
       label: Additional information
-      description: If applicable, add screenshots or other relevant information to help explain your problem.
+      description: Screenshots, mockups or anything else that helps to explain the idea.
