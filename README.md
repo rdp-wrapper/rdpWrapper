@@ -36,13 +36,13 @@ The application is portable and has the following features:
  - configure RDP options
  - install / uninstall wrapper
  - generate config for not supported OS (after windows update) - make sure you have [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#visual-studio-2015-2017-2019-and-2022) installed
- - check for app updates (from main window system menu)
+ - check for app updates (see [Updates](#updates))
  - Console and RDP session shadowing (using [Task Manager in Windows 7](http://cdn.freshdesk.com/data/helpdesk/attachments/production/1009641577/original/remote_control.png?1413476051) and lower, and [Remote Desktop Connection in Windows 8](http://woshub.com/rds-shadow-how-to-connect-to-a-user-session-in-windows-server-2012-r2/) and higher)
  - Windows 2000, XP and Server 2003 are not supported
 
  #### Additional application features
 
-  - auto-update application to the latest version
+  - optionally auto-update application to the latest version (off by default)
   - open 'wrap.ini' in editor
   - console mode with file output ([#16](https://github.com/rdp-wrapper/rdpWrapper/issues/16))
   - choose where to store settings: file or registry
@@ -115,6 +115,32 @@ Add-MpPreference -ExclusionPath "c:\Program Files\RDP Wrapper\"
 > [!CAUTION]
 > If your antivirus deletes the downloaded app file, you may need to temporarily disable real-time protection or save the file in an excluded folder.
 > If you are uncomfortable with this process, or if your antivirus is managed by your company, we advise against using RdpWrapper. Please consider alternative solutions instead.
+
+## Updates
+
+Only `rdpWrapper.exe` checks for updates, and only while it is running. The following applies to version 2.17 and later.
+
+Options in the `Preferences` menu (stored per Windows user):
+ - `Check for updates` (on by default) - check for a new version shortly after the start and then once a day. The application asks before downloading it. If you turn this option off while the application is running, restart the application to stop the checks completely.
+ - `Install updates automatically` (off by default) - download and install a new version without asking.
+
+You can check for a new version manually from the `Help` menu at any time, even if the automatic check is off.
+
+In console mode a new version is only reported in the log and never installed.
+
+To skip the automatic check for a single run, use the `-offline` argument, alone or together with a command:
+```
+rdpWrapper.exe -offline
+rdpWrapper.exe -install -offline
+```
+
+### Signature check
+Before an update is installed, the digital signature of the downloaded file is verified, and its public key must match the key of the running `rdpWrapper.exe`. Otherwise the file is deleted and the current version stays in place. If the running file is not signed (for example, you built it yourself), only the size of the downloaded file is checked.
+
+Releases are signed with a self-signed certificate, so Windows reports that its root is not trusted. To see the signature of a downloaded file, run in PowerShell:
+```powershell
+Get-AuthenticodeSignature .\rdpWrapper.exe | Format-List Status, StatusMessage, SignerCertificate
+```
 
 ## Notes
 
