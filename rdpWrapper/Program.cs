@@ -12,6 +12,8 @@ namespace rdpWrapper {
     private const int CodeOk = 0;
     private const int CodeInvalidArgs = 1;
 
+    private const string OfflineArg = "-offline";
+
     //[DllImport("kernel32.dll")]
     //private static extern bool AttachConsole(int dwProcessId);
     //[DllImport("kernel32.dll")]
@@ -37,6 +39,8 @@ namespace rdpWrapper {
       // new Wrapper(new FileLogger()).DecryptResources();
       // return;
 
+      var offline = args.Contains(OfflineArg);
+      args = args.Where(a => a != OfflineArg).ToArray();
       var consoleMode = args.Length > 0;
       if (consoleMode) {
         logger = new FileLogger();
@@ -72,31 +76,32 @@ namespace rdpWrapper {
       }
 
       if (consoleMode) {
-        StartConsole(args);
+        StartConsole(args, offline);
       }
       else {
-        StartWinForms();
+        StartWinForms(offline);
       }
 
       Environment.Exit(result);
     }
 
-    private static void StartConsole(string[] args) {
+    private static void StartConsole(string[] args, bool offline) {
       try {
-        // always check for an updated version of the application unless disabled by launch arguments
-        // "-offline" should be the LAST parameter
-        var offline = args.Any(a => a == "-offline");
-        if (!offline) {
+        var settings = new PersistentSettings();
+        settings.Load();
+        if (!offline && settings.GetValue("checkForUpdates", true)) {
+          // there is nobody to confirm the update here: a new version is only reported
+          Updater.OnMessage += (message, isError) => logger.Log(message, isError ? Logger.StateKind.Error : Logger.StateKind.Info);
           Updater.CheckForUpdates(Updater.CheckUpdatesMode.NotifyOnNewVersion);
         }
         switch (args[0]) {
           case "-help":
             //todo: show help with supported options
-            logger.Log("Usage:\n -x \t start UI and no wait for exit;\n -generate \t generate Ini;\n -install \t install wrapper;\n -uninstall \t uninstall wrapper", Logger.StateKind.Info);
+            logger.Log("Usage:\n -x \t start UI and no wait for exit;\n -generate \t generate Ini;\n -install \t install wrapper;\n -uninstall \t uninstall wrapper;\n -offline \t do not check for updates (also without other arguments, to start UI)", Logger.StateKind.Info);
             break;
           case "-x":
             //start UI as a new separate process
-            Process.Start(typeof(Program).Assembly.Location);
+            Process.Start(typeof(Program).Assembly.Location, offline ? OfflineArg : string.Empty);
             logger.Log("Started UI in a new process", Logger.StateKind.Info);
             break;
           case "-generate": {
@@ -112,8 +117,6 @@ namespace rdpWrapper {
           }
           case "-install": {
             var wrapper = new Wrapper(logger);
-            var settings = new PersistentSettings();
-            settings.Load();
             if (!Enum.TryParse(settings.GetValue("preferredWrapper", "TermWrap"), out SupportedWrappers preferredWrapper)) {
               preferredWrapper = SupportedWrappers.TermWrap;
             }
@@ -161,10 +164,10 @@ namespace rdpWrapper {
       }
     }
 
-    private static void StartWinForms() {
+    private static void StartWinForms(bool offline) {
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
-      using var form = new MainForm();
+      using var form = new MainForm(offline);
       form.FormClosed += delegate {
         Application.Exit();
       };

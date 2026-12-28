@@ -71,6 +71,8 @@ namespace rdpWrapper {
       this.showAntivirusWarnMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.addDefenderExclusionMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.addFirewallRuleMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+      this.checkForUpdatesMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+      this.autoUpdateMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.toolStripMenuItem4 = new System.Windows.Forms.ToolStripSeparator();
       this.themeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.showLogToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -568,6 +570,8 @@ namespace rdpWrapper {
             this.showAntivirusWarnMenuItem,
             this.addDefenderExclusionMenuItem,
             this.addFirewallRuleMenuItem,
+            this.checkForUpdatesMenuItem,
+            this.autoUpdateMenuItem,
             this.toolStripMenuItem4,
             this.themeMenuItem,
             this.showLogToolStripMenuItem});
@@ -604,6 +608,18 @@ namespace rdpWrapper {
       this.addFirewallRuleMenuItem.Name = "addFirewallRuleMenuItem";
       this.addFirewallRuleMenuItem.Size = new System.Drawing.Size(245, 22);
       this.addFirewallRuleMenuItem.Text = "Set firewall rule on port changed";
+      //
+      // checkForUpdatesMenuItem
+      //
+      this.checkForUpdatesMenuItem.Name = "checkForUpdatesMenuItem";
+      this.checkForUpdatesMenuItem.Size = new System.Drawing.Size(245, 22);
+      this.checkForUpdatesMenuItem.Text = "Check for updates";
+      //
+      // autoUpdateMenuItem
+      //
+      this.autoUpdateMenuItem.Name = "autoUpdateMenuItem";
+      this.autoUpdateMenuItem.Size = new System.Drawing.Size(245, 22);
+      this.autoUpdateMenuItem.Text = "Install updates automatically";
       // 
       // toolStripMenuItem4
       // 
@@ -757,6 +773,8 @@ namespace rdpWrapper {
     private ToolStripMenuItem showAntivirusWarnMenuItem;
     private ToolStripMenuItem addDefenderExclusionMenuItem;
     private ToolStripMenuItem addFirewallRuleMenuItem;
+    private ToolStripMenuItem checkForUpdatesMenuItem;
+    private ToolStripMenuItem autoUpdateMenuItem;
     private CheckBox cbxAllowPnp;
     private CheckBox cbxAllowPlaybackRedirect;
     private CheckBox cbxAllowVideoCapture;

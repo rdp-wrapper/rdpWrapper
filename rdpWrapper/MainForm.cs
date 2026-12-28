@@ -26,7 +26,7 @@ namespace rdpWrapper {
     private readonly UserOption setFirewallRule;
     private readonly ThemedWindowTitle windowTitle;
 
-    public MainForm() {
+    public MainForm(bool offline) {
 
       InitializeComponent();
 
@@ -56,6 +56,23 @@ namespace rdpWrapper {
       showAntivirusWarn = new UserOption("showAntivirusWarn", true, showAntivirusWarnMenuItem, settings);
       addDefenderExclusion = new UserOption("addDefenderExclusion", true, addDefenderExclusionMenuItem, settings);
       setFirewallRule = new UserOption("setFirewallRule", true, addFirewallRuleMenuItem, settings);
+      var checkForUpdates = new UserOption("checkForUpdates", true, checkForUpdatesMenuItem, settings);
+      var autoUpdate = new UserOption("autoUpdate", false, autoUpdateMenuItem, settings);
+      var updateTimerStarted = false;
+      void ApplyUpdateOptions() {
+        autoUpdateMenuItem.Enabled = checkForUpdates.Value;
+        Updater.AutoUpdate = checkForUpdates.Value && autoUpdate.Value;
+        if (checkForUpdates.Value && !offline && !updateTimerStarted) {
+          updateTimerStarted = true;
+          Updater.Subscribe(null, null, null, Updater.AutoUpdate); // only starts the timer
+        }
+      }
+      checkForUpdates.Changed += (_, _) => {
+        ApplyUpdateOptions();
+        if (!checkForUpdates.Value && updateTimerStarted)
+          logger.Log("Checking for updates will be disabled after the application restart.", Logger.StateKind.Info);
+      };
+      autoUpdate.Changed += (_, _) => ApplyUpdateOptions();
 
       if (!Enum.TryParse(settings.GetValue("preferredWrapper", "TermWrap"), out preferredWrapper)){
         preferredWrapper = SupportedWrappers.TermWrap;
@@ -181,18 +198,18 @@ namespace rdpWrapper {
         SavePosition();
       };
 
-      Updater.Subscribe(
-        (message, isError) => {
-          if (InvokeRequired)
-            Invoke(new Action(() => MessageBox.Show(message, Updater.ApplicationName, MessageBoxButtons.OK, isError ? MessageBoxIcon.Warning : MessageBoxIcon.Information)));
-          else
-            MessageBox.Show(message, Updater.ApplicationName, MessageBoxButtons.OK, isError ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
-        },
-        message => InvokeRequired
-          ? (bool)Invoke(new Func<bool>(() => MessageBox.Show(this, message, Updater.ApplicationName, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK))
-          : MessageBox.Show(this, message, Updater.ApplicationName, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK,
-        () => { btnClose_Click(null, EventArgs.Empty); }
-      );
+      // the check started by the user and About need the handlers even when the timer is not started
+      Updater.OnMessage += (message, isError) => {
+        if (InvokeRequired)
+          Invoke(new Action(() => MessageBox.Show(message, Updater.ApplicationName, MessageBoxButtons.OK, isError ? MessageBoxIcon.Warning : MessageBoxIcon.Information)));
+        else
+          MessageBox.Show(message, Updater.ApplicationName, MessageBoxButtons.OK, isError ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+      };
+      Updater.OnQuestion += message => InvokeRequired
+        ? (bool)Invoke(new Func<bool>(() => MessageBox.Show(this, message, Updater.ApplicationName, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK))
+        : MessageBox.Show(this, message, Updater.ApplicationName, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK;
+      Updater.OnExit += () => { btnClose_Click(null, EventArgs.Empty); };
+      ApplyUpdateOptions();
     }
 
     protected override void WndProc(ref Message m) {
