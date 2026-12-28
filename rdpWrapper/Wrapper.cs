@@ -64,6 +64,8 @@ namespace rdpWrapper {
     private const string EndpWrapDllName = "EndpWrap.dll";
     private const string ZydisDllName = "Zydis.dll";
 
+    private const string UsersSid = "S-1-5-32-545";
+
     private const int MoveFileDelayUntilReboot = 4;
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
@@ -522,11 +524,11 @@ namespace rdpWrapper {
       Directory.CreateDirectory(WrapperFolderPath);
       logger.Log("Folder created: " + WrapperFolderPath);
 
-      AddDirectorySecurity(WrapperFolderPath, [
+      SetDirectorySecurity(WrapperFolderPath, [
         "S-1-5-18", // Local System account
         "S-1-5-6", // Service group
-        "S-1-5-32-545", // SID for "Users"
-      ] , FileSystemRights.FullControl, AccessControlType.Allow);
+      ], FileSystemRights.FullControl);
+      SetDirectorySecurity(WrapperFolderPath, [UsersSid], FileSystemRights.ReadAndExecute);
 
       if (addDefenderExclusion && IsDefenderActive() && !IsFolderExcluded(WrapperFolderPath)) {
         SetFolderExclusion(WrapperFolderPath);
@@ -724,13 +726,30 @@ namespace rdpWrapper {
       return p;
     }
 
-    private static void AddDirectorySecurity(string fileName, string[] sids, FileSystemRights rights, AccessControlType controlType) {
-      var dInfo = new DirectoryInfo(fileName);
-      var dSecurity = dInfo.GetAccessControl();
-      foreach(var sid in sids) {
-        var sIdentifier = new SecurityIdentifier(sid);
-        dSecurity.AddAccessRule(new FileSystemAccessRule(sIdentifier, rights, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, controlType));
+    // Former versions let any user replace the libraries loaded by the service.
+    internal void FixFolderSecurity() {
+      try {
+        if (!Directory.Exists(WrapperFolderPath)) return;
+        var writable = new DirectoryInfo(WrapperFolderPath).GetAccessControl(AccessControlSections.Access)
+          .GetAccessRules(true, false, typeof(SecurityIdentifier))
+          .Cast<FileSystemAccessRule>()
+          .Any(r => r.AccessControlType == AccessControlType.Allow && r.IdentityReference.Value == UsersSid
+            && (r.FileSystemRights & ~(FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize)) != 0);
+        if (!writable) return;
+        SetDirectorySecurity(WrapperFolderPath, [UsersSid], FileSystemRights.ReadAndExecute);
+        logger.Log("Write access of Users removed from folder: " + WrapperFolderPath, Logger.StateKind.Info);
       }
+      catch (Exception ex) {
+        logger.Log("Error checking folder permissions: " + ex.Message, Logger.StateKind.Error);
+      }
+    }
+
+    // replaces the rules the accounts already have in the folder
+    private static void SetDirectorySecurity(string path, string[] sids, FileSystemRights rights) {
+      var dInfo = new DirectoryInfo(path);
+      var dSecurity = dInfo.GetAccessControl(AccessControlSections.Access);
+      foreach (var sid in sids)
+        dSecurity.SetAccessRule(new FileSystemAccessRule(new SecurityIdentifier(sid), rights, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
       dInfo.SetAccessControl(dSecurity);
     }
 

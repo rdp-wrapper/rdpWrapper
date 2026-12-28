@@ -98,6 +98,7 @@ namespace rdpWrapper {
       Load += (_, _) => {
         FitHeight(true);
         RestorePosition();
+        wrapper.FixFolderSecurity();
         RefreshSystemSettings();
         TimerTick(null, EventArgs.Empty);
         refreshTimer.Enabled = true;
